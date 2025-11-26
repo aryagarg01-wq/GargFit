@@ -1,0 +1,295 @@
+<!--
+GargFit Dashboard Template
+Author: Arya G
+Date: November 2024
+
+References:
+- Jinja2 templating syntax from Flask documentation (2024). https://flask.palletsprojects.com/en/stable/templating/
+- Chart.js implementation adapted from Chart.js documentation (2024). https://www.chartjs.org/
+- CSS Grid layout patterns from MDN Web Docs (2024). https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Grid_Layout
+-->
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - GargFit{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">GargFit</div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}" class="active">Dashboard</a>
+        <a href="{{ url_for('tracking') }}">Track</a>
+        <a href="{{ url_for('nutrition') }}">Nutrition</a>
+        <a href="{{ url_for('exercises') }}">Exercises</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="dashboard-container">
+    <div class="welcome-section">
+        <h1>Welcome back, {{ user.username }}!</h1>
+        <p>Let's crush your fitness goals today</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Current Weight</h3>
+            <p class="stat-value">{{ user.weight or '--' }} <span class="unit">kg</span></p>
+        </div>
+        <div class="stat-card">
+            <h3>Target Weight</h3>
+            <p class="stat-value">{{ user.target_weight or '--' }} <span class="unit">kg</span></p>
+        </div>
+        <div class="stat-card">
+            <h3>Streak</h3>
+            <p class="stat-value">{{ user.streak_count }} <span class="unit">days</span></p>
+        </div>
+        <div class="stat-card">
+            <h3>Activity Level</h3>
+            <p class="stat-value" style="font-size: 1.2rem; text-transform: capitalize;">{{ user.activity_level or 'Not
+                set' }}</p>
+        </div>
+    </div>
+
+    <!-- Motivational Quote -->
+    <div class="quote-section">
+        <div class="quote-icon">💪</div>
+        <blockquote class="quote-text">"{{ quote.text }}"</blockquote>
+        <p class="quote-author">— {{ quote.author }}</p>
+    </div>
+</div>
+
+<div class="recommendations-section">
+    <h2>Your Personalized Plan</h2>
+    <p class="subtitle">Based on your goal: <strong>{{ user.purpose|replace('-', ' ')|title }}</strong></p>
+
+    <div class="recommendations-grid">
+        <!-- Workout Card -->
+        <a href="{{ url_for('recommendation_detail', category='workout') }}" class="rec-card-link">
+            <div class="rec-card workout">
+                <div class="rec-header">
+                    <div class="rec-icon">💪</div>
+                    <h3>{{ recommendations.workout.title }}</h3>
+                </div>
+                <p class="rec-desc">{{ recommendations.workout.description }}</p>
+                <ul class="rec-list">
+                    {% for exercise in recommendations.workout.exercises %}
+                    <li>{{ exercise }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="click-hint">Click for details →</div>
+            </div>
+        </a>
+
+        <!-- Nutrition Card -->
+        <a href="{{ url_for('recommendation_detail', category='nutrition') }}" class="rec-card-link">
+            <div class="rec-card nutrition">
+                <div class="rec-header">
+                    <div class="rec-icon">🥗</div>
+                    <h3>{{ recommendations.nutrition.title }}</h3>
+                </div>
+                <p class="rec-desc">{{ recommendations.nutrition.description }}</p>
+                <ul class="rec-list">
+                    {% for tip in recommendations.nutrition.tips %}
+                    <li>{{ tip }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="click-hint">Click for details →</div>
+            </div>
+        </a>
+
+        <!-- Lifestyle Card -->
+        <a href="{{ url_for('recommendation_detail', category='lifestyle') }}" class="rec-card-link">
+            <div class="rec-card lifestyle">
+                <div class="rec-header">
+                    <div class="rec-icon">🧘</div>
+                    <h3>{{ recommendations.lifestyle.title }}</h3>
+                </div>
+                <p class="rec-desc">{{ recommendations.lifestyle.description }}</p>
+                <ul class="rec-list">
+                    {% for tip in recommendations.lifestyle.tips %}
+                    <li>{{ tip }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="click-hint">Click for details →</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="tools-section">
+    <h2>Quick Tools</h2>
+    <div class="tool-card">
+        <div class="tool-header">
+            <div class="tool-icon">⚖️</div>
+            <h3>BMI Calculator</h3>
+        </div>
+        <div class="bmi-calculator">
+            <div class="input-group">
+                <input type="number" id="bmi-height" placeholder="Height (cm)" value="{{ user.height or '' }}">
+                <input type="number" id="bmi-weight" placeholder="Weight (kg)" value="{{ user.weight or '' }}">
+            </div>
+            <button onclick="calculateBMI()" class="btn btn-primary">Calculate BMI</button>
+            <div id="bmi-result" class="bmi-result hidden">
+                <span class="bmi-value">--</span>
+                <span class="bmi-label">--</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function calculateBMI() {
+        const height = document.getElementById('bmi-height').value;
+        const weight = document.getElementById('bmi-weight').value;
+
+        if (height && weight) {
+            const heightInM = height / 100;
+            const bmi = (weight / (heightInM * heightInM)).toFixed(1);
+
+            const resultDiv = document.getElementById('bmi-result');
+            const valueSpan = resultDiv.querySelector('.bmi-value');
+            const labelSpan = resultDiv.querySelector('.bmi-label');
+
+            valueSpan.textContent = bmi;
+
+            let label = '';
+            let color = '';
+
+            if (bmi < 18.5) { label = 'Underweight'; color = '#ff7675'; }
+            else if (bmi < 25) { label = 'Normal'; color = '#55efc4'; }
+            else if (bmi < 30) { label = 'Overweight'; color = '#ffeaa7'; }
+            else { label = 'Obese'; color = '#ff7675'; }
+
+            labelSpan.textContent = label;
+            labelSpan.style.color = color;
+
+            resultDiv.classList.remove('hidden');
+        }
+    }
+</script>
+
+<div class="tool-card">
+    <div class="tool-header">
+        <div class="tool-icon">📈</div>
+        <h3>Activity Progress</h3>
+    </div>
+    <div class="chart-container" style="position: relative; height:200px; width:100%">
+        <canvas id="activityChart"></canvas>
+    </div>
+</div>
+
+<script id="chart-data" type="application/json">
+    {
+        "dates": {{ dates|tojson|safe }},
+        "durations": {{ durations|tojson|safe }}
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    /*
+    Chart.js Data Visualization
+    Implementation adapted from:
+    Chart.js (2024). Line Chart Documentation.
+    https://www.chartjs.org/docs/latest/charts/line.html
+    
+    JSON data passing technique from:
+    Flask documentation (2024). Rendering Templates.
+    https://flask.palletsprojects.com/en/stable/quickstart/#rendering-templates
+    */
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('activityChart').getContext('2d');
+
+        // Data from Flask (parsed from JSON block)
+        const chartDataElement = document.getElementById('chart-data');
+        const chartDataParsed = JSON.parse(chartDataElement.textContent);
+
+        const chartLabels = chartDataParsed.dates;
+        const chartValues = chartDataParsed.durations;
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Workout Duration (mins)',
+                    data: chartValues,
+                    borderColor: '#00f2ff',
+                    backgroundColor: 'rgba(0, 242, 255, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.1)'
+                        },
+                        ticks: {
+                            color: '#b3b3b3'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#b3b3b3'
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+<div class="quick-actions">
+    <a href="{{ url_for('profile') }}" class="action-btn">Edit Profile</a>
+</div>
+
+<!-- Contact Section -->
+<hr class="contact-divider">
+<div class="contact-section">
+    <h2>Contact Me</h2>
+    <div class="contact-content">
+        <div class="contact-info">
+            <div class="contact-item">
+                <i class="fas fa-user"></i>
+                <span><strong>Name:</strong> Arya Mohan Garg</span>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-envelope"></i>
+                <span><strong>Email:</strong> <a href="mailto:aryagargfit@gmail.com">aryagargfit@gmail.com</a></span>
+            </div>
+            <div class="contact-item">
+                <i class="fas fa-phone"></i>
+                <span><strong>Phone:</strong> 0412345678</span>
+            </div>
+        </div>
+        <div class="social-links">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-btn instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" class="social-btn twitter">
+                <i class="fab fa-twitter"></i>
+            </a>
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-btn youtube">
+                <i class="fab fa-youtube"></i>
+            </a>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

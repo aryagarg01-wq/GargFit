@@ -1,0 +1,327 @@
+<!--
+GargFit Workout Session Template
+Author: Arya G
+Date: November 2024
+
+References:
+- Timer implementation adapted from MDN Web Docs (2024). setInterval() documentation.
+  https://developer.mozilla.org/en-US/docs/Web/API/setInterval
+- Audio API from MDN Web Docs (2024). https://developer.mozilla.org/en-US/docs/Web/API/HTMLAudioElement
+-->
+
+{% extends "base.html" %}
+
+{% block title %}Workout Session - GargFit{% endblock %}
+
+{% block content %}
+<div class="workout-session">
+    <!-- Header -->
+    <div class="workout-header">
+        <button onclick="exitWorkout()" class="exit-btn">
+            <i class="fas fa-times"></i> Exit
+        </button>
+        <h1>Workout Session</h1>
+        <div class="workout-timer" id="sessionTimer">00:00</div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+        <span class="progress-text" id="progressText">Exercise 1 of 6</span>
+    </div>
+
+    <!-- Current Exercise -->
+    <div class="current-exercise" id="currentExercise">
+        <div class="exercise-name">Push Ups</div>
+        <div class="exercise-details">
+            <span class="detail-item"><i class="fas fa-dumbbell"></i> 3 sets</span>
+            <span class="detail-item"><i class="fas fa-redo"></i> 12 reps</span>
+        </div>
+
+        <!-- Timer Display -->
+        <div class="timer-display" id="timerDisplay">
+            <div class="timer-value" id="timerValue">45</div>
+            <div class="timer-label" id="timerLabel">seconds</div>
+        </div>
+
+        <!-- Timer Controls -->
+        <div class="timer-controls">
+            <button onclick="startTimer()" class="control-btn start" id="startBtn">
+                <i class="fas fa-play"></i> Start
+            </button>
+            <button onclick="pauseTimer()" class="control-btn pause" id="pauseBtn" style="display:none;">
+                <i class="fas fa-pause"></i> Pause
+            </button>
+            <button onclick="resetTimer()" class="control-btn reset">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+        </div>
+
+        <!-- Logging Section -->
+        <div class="logging-section">
+            <h3>Log This Set</h3>
+            <div class="log-inputs">
+                <div class="input-group">
+                    <label>Weight (kg)</label>
+                    <input type="number" id="weightInput" placeholder="0" min="0">
+                </div>
+                <div class="input-group">
+                    <label>Reps</label>
+                    <input type="number" id="repsInput" placeholder="0" min="0">
+                </div>
+            </div>
+            <button onclick="logSet()" class="log-btn">
+                <i class="fas fa-check"></i> Log Set
+            </button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="exercise-nav">
+            <button onclick="previousExercise()" class="nav-btn" id="prevBtn">
+                <i class="fas fa-chevron-left"></i> Previous
+            </button>
+            <button onclick="nextExercise()" class="nav-btn primary" id="nextBtn">
+                Next <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Music Section -->
+    <div class="music-section">
+        <h2><i class="fas fa-music"></i> Workout Playlists</h2>
+        <div class="playlist-links">
+            <a href="https://music.youtube.com/playlist?list=RDCLAK5uy_kmPRjHDECIcuVwnKsx2Ng7fyNgFKWNJx8"
+                target="_blank" class="playlist-btn youtube">
+                <i class="fab fa-youtube"></i> YouTube Music - Workout Mix
+            </a>
+            <a href="https://open.spotify.com/playlist/37i9dQZF1DX76Wlfdnj7AP" target="_blank"
+                class="playlist-btn spotify">
+                <i class="fab fa-spotify"></i> Spotify - Beast Mode
+            </a>
+        </div>
+    </div>
+
+    <!-- Rest Timer Overlay -->
+    <div class="rest-overlay" id="restOverlay" style="display:none;">
+        <div class="rest-content">
+            <h2>Rest Time</h2>
+            <div class="rest-timer" id="restTimer">30</div>
+            <p>Get ready for the next exercise!</p>
+            <button onclick="skipRest()" class="skip-btn">Skip Rest</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /*
+    Workout Session JavaScript
+    Timer and progression logic adapted from:
+    MDN Web Docs (2024). JavaScript Timers.
+    https://developer.mozilla.org/en-US/docs/Learn/JavaScript/Asynchronous/Timeouts_and_intervals
+    */
+
+    // Workout data
+    const exercises = [
+        { name: 'Push Ups', sets: 3, reps: 12, duration: 45 },
+        { name: 'Squats', sets: 3, reps: 15, duration: 60 },
+        { name: 'Plank', sets: 3, reps: 1, duration: 30 },
+        { name: 'Lunges', sets: 3, reps: 12, duration: 45 },
+        { name: 'Burpees', sets: 3, reps: 10, duration: 45 },
+        { name: 'Mountain Climbers', sets: 3, reps: 20, duration: 40 }
+    ];
+
+    let currentExerciseIndex = 0;
+    let currentSet = 1;
+    let timerInterval = null;
+    let restInterval = null;
+    let timeRemaining = exercises[0].duration;
+    let sessionStartTime = Date.now();
+    let sessionInterval = null;
+    let loggedSets = [];
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function () {
+        updateExerciseDisplay();
+        updateProgress();
+        startSessionTimer();
+    });
+
+    function startSessionTimer() {
+        sessionInterval = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - sessionStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('sessionTimer').textContent =
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }, 1000);
+    }
+
+    function updateExerciseDisplay() {
+        const exercise = exercises[currentExerciseIndex];
+        document.querySelector('.exercise-name').textContent = exercise.name;
+        document.querySelector('.exercise-details').innerHTML = `
+        <span class="detail-item"><i class="fas fa-dumbbell"></i> ${exercise.sets} sets</span>
+        <span class="detail-item"><i class="fas fa-redo"></i> ${exercise.reps} reps</span>
+    `;
+        timeRemaining = exercise.duration;
+        document.getElementById('timerValue').textContent = timeRemaining;
+
+        // Update button states
+        document.getElementById('prevBtn').disabled = currentExerciseIndex === 0;
+    }
+
+    function updateProgress() {
+        const progress = ((currentExerciseIndex + 1) / exercises.length) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+        document.getElementById('progressText').textContent =
+            `Exercise ${currentExerciseIndex + 1} of ${exercises.length}`;
+    }
+
+    function startTimer() {
+        document.getElementById('startBtn').style.display = 'none';
+        document.getElementById('pauseBtn').style.display = 'inline-block';
+
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            document.getElementById('timerValue').textContent = timeRemaining;
+
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                playBeep();
+                showRestTimer();
+            }
+        }, 1000);
+    }
+
+    function pauseTimer() {
+        clearInterval(timerInterval);
+        document.getElementById('startBtn').style.display = 'inline-block';
+        document.getElementById('pauseBtn').style.display = 'none';
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        timeRemaining = exercises[currentExerciseIndex].duration;
+        document.getElementById('timerValue').textContent = timeRemaining;
+        document.getElementById('startBtn').style.display = 'inline-block';
+        document.getElementById('pauseBtn').style.display = 'none';
+    }
+
+    function showRestTimer() {
+        document.getElementById('restOverlay').style.display = 'flex';
+        let restTime = 30;
+        document.getElementById('restTimer').textContent = restTime;
+
+        restInterval = setInterval(() => {
+            restTime--;
+            document.getElementById('restTimer').textContent = restTime;
+
+            if (restTime <= 0) {
+                clearInterval(restInterval);
+                skipRest();
+            }
+        }, 1000);
+    }
+
+    function skipRest() {
+        clearInterval(restInterval);
+        document.getElementById('restOverlay').style.display = 'none';
+
+        if (currentSet < exercises[currentExerciseIndex].sets) {
+            currentSet++;
+            resetTimer();
+        } else {
+            nextExercise();
+        }
+    }
+
+    function nextExercise() {
+        if (currentExerciseIndex < exercises.length - 1) {
+            currentExerciseIndex++;
+            currentSet = 1;
+            updateExerciseDisplay();
+            updateProgress();
+            resetTimer();
+        } else {
+            completeWorkout();
+        }
+    }
+
+    function previousExercise() {
+        if (currentExerciseIndex > 0) {
+            currentExerciseIndex--;
+            currentSet = 1;
+            updateExerciseDisplay();
+            updateProgress();
+            resetTimer();
+        }
+    }
+
+    function logSet() {
+        const weight = document.getElementById('weightInput').value;
+        const reps = document.getElementById('repsInput').value;
+
+        if (!weight || !reps) {
+            alert('Please enter both weight and reps');
+            return;
+        }
+
+        loggedSets.push({
+            exercise: exercises[currentExerciseIndex].name,
+            set: currentSet,
+            weight: parseFloat(weight),
+            reps: parseInt(reps),
+            timestamp: new Date().toISOString()
+        });
+
+        // Clear inputs
+        document.getElementById('weightInput').value = '';
+        document.getElementById('repsInput').value = '';
+
+        // Show confirmation
+        alert(`Set ${currentSet} logged: ${weight}kg x ${reps} reps`);
+    }
+
+    function playBeep() {
+        // Create audio context for beep sound
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+
+        oscillator.frequency.value = 800;
+        oscillator.type = 'sine';
+
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.5);
+    }
+
+    function completeWorkout() {
+        clearInterval(sessionInterval);
+
+        // Save workout data
+        fetch('/workout/complete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sets: loggedSets,
+                duration: Math.floor((Date.now() - sessionStartTime) / 1000)
+            })
+        }).then(() => {
+            alert('Workout completed! Great job!');
+            window.location.href = '/dashboard';
+        });
+    }
+
+    function exitWorkout() {
+        if (confirm('Are you sure you want to exit? Your progress will be lost.')) {
+            window.location.href = '/exercises';
+        }
+    }
+</script>
+{% endblock %}

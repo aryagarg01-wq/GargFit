@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Exercise Library - GargFit{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">GargFit</div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('tracking') }}">Track</a>
+        <a href="{{ url_for('nutrition') }}">Nutrition</a>
+        <a href="{{ url_for('exercises') }}" class="active">Exercises</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="start-workout-section">
+    <a href="{{ url_for('workout_start') }}" class="start-workout-btn">
+        <i class="fas fa-play-circle"></i> Start Workout Session
+    </a>
+</div>
+
+<div class="container fade-in">
+    <!-- Smart Suggestion -->
+    <div class="suggestion-banner">
+        <div class="suggestion-content">
+            <h2><i class="fas fa-robot"></i> Smart Suggestion</h2>
+            <p>Based on your goal of <strong>{{ user.purpose|replace('-', ' ')|title }}</strong>, try this today:</p>
+            <div class="highlight-box">
+                <h3>{{ suggestion.name }}</h3>
+                <p>{{ suggestion.description }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exercise Grid -->
+    <div class="exercise-grid">
+        {% for exercise in exercises %}
+        <div class="exercise-card">
+            <div class="exercise-image" style="background-image: url('{{ exercise.image }}');"></div>
+            <div class="exercise-info">
+                <h3>{{ exercise.name }}</h3>
+                <span class="tag {{ exercise.difficulty }}">{{ exercise.difficulty|title }}</span>
+                <p>{{ exercise.muscle_group }}</p>
+                <a href="{{ url_for('exercise_detail', name=exercise.name) }}" class="btn-small">View Details</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function showDetails(name) {
+        alert('Details for ' + name + ' coming soon!');
+    }
+</script>
+{% endblock %}

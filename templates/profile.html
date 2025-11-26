@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - GargFit{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">GargFit</div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('tracking') }}">Track</a>
+        <a href="{{ url_for('nutrition') }}">Nutrition</a>
+        <a href="{{ url_for('profile') }}" class="active">Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="profile-container">
+    <div class="profile-card fade-in">
+        <h1>Edit Your Profile</h1>
+
+        <form method="POST" class="profile-form" enctype="multipart/form-data">
+            <div class="profile-pic-section">
+                <img src="{{ url_for('static', filename='images/' + user.profile_pic) }}" alt="Profile Picture"
+                    class="profile-pic-preview">
+                <div class="form-group">
+                    <label>Change Profile Picture</label>
+                    <input type="file" name="profile_pic" accept="image/*">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Activity Level</label>
+                <select name="activity_level">
+                    <option value="sedentary" {% if user.activity_level=='sedentary' %}selected{% endif %}>Sedentary
+                        (Office job)</option>
+                    <option value="light" {% if user.activity_level=='light' %}selected{% endif %}>Lightly Active (1-2
+                        days/week)</option>
+                    <option value="moderate" {% if user.activity_level=='moderate' %}selected{% endif %}>Moderately
+                        Active (3-5 days/week)</option>
+                    <option value="active" {% if user.activity_level=='active' %}selected{% endif %}>Very Active (6-7
+                        days/week)</option>
+                    <option value="athlete" {% if user.activity_level=='athlete' %}selected{% endif %}>Athlete (2x per
+                        day)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Height (cm)</label>
+                <input type="number" name="height" step="0.1" value="{{ user.height or '' }}" placeholder="e.g., 175.0">
+            </div>
+
+            <div class="form-group">
+                <label>Current Weight (kg)</label>
+                <input type="number" name="weight" step="0.1" value="{{ user.weight or '' }}" placeholder="e.g., 70.5">
+            </div>
+
+            <div class="form-group">
+                <label>Target Weight (kg)</label>
+                <input type="number" name="target_weight" step="0.1" value="{{ user.target_weight or '' }}"
+                    placeholder="e.g., 65.0">
+            </div>
+
+            <div class="profile-info">
+                <p><strong>Age Group:</strong> {{ user.age_group or 'Not set' }}</p>
+                <p><strong>Gender:</strong> {{ user.gender or 'Not set' }}</p>
+                <p><strong>Purpose:</strong> {{ user.purpose or 'Not set' }}</p>
+                <p><strong>Experience:</strong> {{ user.experience or 'Not set' }}</p>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-large">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

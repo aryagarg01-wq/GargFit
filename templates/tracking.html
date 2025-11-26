@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Track Activity - GargFit{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">GargFit</div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('tracking') }}">Track</a>
+        <a href="{{ url_for('nutrition') }}">Nutrition</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="container fade-in">
+    <div class="tracking-grid">
+        <!-- Log Workout Section -->
+        <div class="tracking-card">
+            <h2><i class="fas fa-dumbbell"></i> Log Workout</h2>
+            <form action="{{ url_for('log_workout') }}" method="POST" class="tracking-form">
+                <div class="form-group">
+                    <label>Workout Type</label>
+                    <select name="type" required>
+                        <option value="Strength">Strength Training</option>
+                        <option value="Cardio">Cardio</option>
+                        <option value="HIIT">HIIT</option>
+                        <option value="Yoga">Yoga</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Duration (mins)</label>
+                    <input type="number" name="duration" required placeholder="e.g., 45">
+                </div>
+
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" placeholder="How did it feel?"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Log Workout</button>
+            </form>
+        </div>
+
+        <!-- Recent Activity Section -->
+        <div class="tracking-card">
+            <h2><i class="fas fa-history"></i> Recent Workouts</h2>
+            <div class="activity-list">
+                {% if workouts %}
+                {% for workout in workouts %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        {% if workout.type == 'Strength' %}<i class="fas fa-dumbbell"></i>
+                        {% elif workout.type == 'Cardio' %}<i class="fas fa-running"></i>
+                        {% elif workout.type == 'Yoga' %}<i class="fas fa-pray"></i>
+                        {% else %}<i class="fas fa-fire"></i>{% endif %}
+                    </div>
+                    <div class="activity-details">
+                        <h4>{{ workout.type }}</h4>
+                        <p>{{ workout.date.strftime('%b %d, %Y') }} • {{ workout.duration }} mins</p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="empty-state">No workouts logged yet. Start today!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

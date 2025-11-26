@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Nutrition - GargFit{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">GargFit</div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('tracking') }}">Track</a>
+        <a href="{{ url_for('nutrition') }}" class="active">Nutrition</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="container fade-in">
+    <div class="tracking-grid">
+        <!-- Log Meal Section -->
+        <div class="tracking-card">
+            <h2><i class="fas fa-utensils"></i> Log Meal</h2>
+            <form action="{{ url_for('log_nutrition') }}" method="POST" class="tracking-form">
+                <div class="form-group">
+                    <label>Meal Name</label>
+                    <input type="text" name="name" required placeholder="e.g., Breakfast">
+                </div>
+
+                <div class="form-group">
+                    <label>Calories</label>
+                    <input type="number" name="calories" required placeholder="e.g., 500">
+                </div>
+
+                <div class="form-group-row">
+                    <div class="form-group">
+                        <label>Protein (g)</label>
+                        <input type="number" name="protein" step="0.1" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Carbs (g)</label>
+                        <input type="number" name="carbs" step="0.1" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Fats (g)</label>
+                        <input type="number" name="fats" step="0.1" placeholder="0">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Log Meal</button>
+            </form>
+        </div>
+
+        <!-- Today's Summary -->
+        <div class="tracking-card">
+            <h2><i class="fas fa-chart-pie"></i> Today's Summary</h2>
+            <div class="nutrition-summary">
+                <div class="summary-item">
+                    <span class="summary-label">Calories</span>
+                    <span class="summary-value">{{ today_calories }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Protein</span>
+                    <span class="summary-value">{{ today_protein }}g</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Carbs</span>
+                    <span class="summary-value">{{ today_carbs }}g</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Fats</span>
+                    <span class="summary-value">{{ today_fats }}g</span>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 2rem;">Recent Meals</h3>
+            <div class="activity-list">
+                {% if meals %}
+                {% for meal in meals %}
+                <div class="activity-item">
+                    <div class="activity-icon" style="background: var(--secondary);">
+                        <i class="fas fa-apple-alt"></i>
+                    </div>
+                    <div class="activity-details">
+                        <h4>{{ meal.name }}</h4>
+                        <p>{{ meal.calories }} kcal • P: {{ meal.protein }}g C: {{ meal.carbs }}g F: {{ meal.fats }}g
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="empty-state">No meals logged today.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}{{ content.title }} - GargFit{% endblock %}
+
+{% block content %}
+<nav class="navbar">
+    <div class="nav-brand">GargFit</div>
+    <div class="nav-links">
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('profile') }}">Profile</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+</nav>
+
+<div class="detail-container">
+    <div class="detail-header fade-in">
+        <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+        <div class="detail-title-section">
+            <div class="detail-icon">
+                {% if category == 'workout' %}💪
+                {% elif category == 'nutrition' %}🥗
+                {% else %}🧘{% endif %}
+            </div>
+            <h1>{{ content.title }}</h1>
+        </div>
+        <p class="detail-subtitle">{{ content.description }}</p>
+    </div>
+
+    <div class="detail-content slide-in">
+        <div class="detail-card main-info">
+            <h2>Why this works</h2>
+            <p>{{ content.details.intro }}</p>
+        </div>
+
+        <div class="detail-grid">
+            {% if category == 'workout' %}
+            <div class="detail-card">
+                <h3>Weekly Schedule</h3>
+                <ul class="detail-list">
+                    {% for day in content.details.schedule %}
+                    <li>{{ day }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="detail-card highlight">
+                <h3>Focus Point</h3>
+                <p>{{ content.details.focus }}</p>
+            </div>
+            {% elif category == 'nutrition' %}
+            <div class="detail-card">
+                <h3>Macro Breakdown</h3>
+                <p class="highlight-text">{{ content.details.macros }}</p>
+            </div>
+            <div class="detail-card">
+                <h3>Foods to Eat</h3>
+                <ul class="detail-list check">
+                    {% for food in content.details.foods_to_eat %}
+                    <li>{{ food }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% else %}
+            <div class="detail-card">
+                <h3>Daily Habits</h3>
+                <ul class="detail-list star">
+                    {% for habit in content.details.habits %}
+                    <li>{{ habit }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
