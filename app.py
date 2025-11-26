@@ -60,6 +60,10 @@ login_manager.login_view = 'login'
 def load_user(user_id):
     return User.query.get(int(user_id))
 
+# Initialize database tables
+with app.app_context():
+    db.create_all()
+
 # -----------------------
 # Routes
 # -----------------------
